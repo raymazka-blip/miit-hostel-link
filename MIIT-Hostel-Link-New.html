@@ -1,0 +1,1276 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>MIIT Hostel Link</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* required styles */
+
+.leaflet-pane,
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-tile-container,
+.leaflet-pane > svg,
+.leaflet-pane > canvas,
+.leaflet-zoom-box,
+.leaflet-image-layer,
+.leaflet-layer {
+	position: absolute;
+	left: 0;
+	top: 0;
+	}
+.leaflet-container {
+	overflow: hidden;
+	}
+.leaflet-tile,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	-webkit-user-select: none;
+	   -moz-user-select: none;
+	        user-select: none;
+	  -webkit-user-drag: none;
+	}
+/* Prevents IE11 from highlighting tiles in blue */
+.leaflet-tile::selection {
+	background: transparent;
+}
+/* Safari renders non-retina tile on retina better with this, but Chrome is worse */
+.leaflet-safari .leaflet-tile {
+	image-rendering: -webkit-optimize-contrast;
+	}
+/* hack that prevents hw layers "stretching" when loading new tiles */
+.leaflet-safari .leaflet-tile-container {
+	width: 1600px;
+	height: 1600px;
+	-webkit-transform-origin: 0 0;
+	}
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+	display: block;
+	}
+/* .leaflet-container svg: reset svg max-width decleration shipped in Joomla! (joomla.org) 3.x */
+/* .leaflet-container img: map is broken in FF if you have max-width: 100% on tiles */
+.leaflet-container .leaflet-overlay-pane svg {
+	max-width: none !important;
+	max-height: none !important;
+	}
+.leaflet-container .leaflet-marker-pane img,
+.leaflet-container .leaflet-shadow-pane img,
+.leaflet-container .leaflet-tile-pane img,
+.leaflet-container img.leaflet-image-layer,
+.leaflet-container .leaflet-tile {
+	max-width: none !important;
+	max-height: none !important;
+	width: auto;
+	padding: 0;
+	}
+
+.leaflet-container img.leaflet-tile {
+	/* See: https://bugs.chromium.org/p/chromium/issues/detail?id=600120 */
+	mix-blend-mode: plus-lighter;
+}
+
+.leaflet-container.leaflet-touch-zoom {
+	-ms-touch-action: pan-x pan-y;
+	touch-action: pan-x pan-y;
+	}
+.leaflet-container.leaflet-touch-drag {
+	-ms-touch-action: pinch-zoom;
+	/* Fallback for FF which doesn't support pinch-zoom */
+	touch-action: none;
+	touch-action: pinch-zoom;
+}
+.leaflet-container.leaflet-touch-drag.leaflet-touch-zoom {
+	-ms-touch-action: none;
+	touch-action: none;
+}
+.leaflet-container {
+	-webkit-tap-highlight-color: transparent;
+}
+.leaflet-container a {
+	-webkit-tap-highlight-color: rgba(51, 181, 229, 0.4);
+}
+.leaflet-tile {
+	filter: inherit;
+	visibility: hidden;
+	}
+.leaflet-tile-loaded {
+	visibility: inherit;
+	}
+.leaflet-zoom-box {
+	width: 0;
+	height: 0;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	z-index: 800;
+	}
+/* workaround for https://bugzilla.mozilla.org/show_bug.cgi?id=888319 */
+.leaflet-overlay-pane svg {
+	-moz-user-select: none;
+	}
+
+.leaflet-pane         { z-index: 400; }
+
+.leaflet-tile-pane    { z-index: 200; }
+.leaflet-overlay-pane { z-index: 400; }
+.leaflet-shadow-pane  { z-index: 500; }
+.leaflet-marker-pane  { z-index: 600; }
+.leaflet-tooltip-pane   { z-index: 650; }
+.leaflet-popup-pane   { z-index: 700; }
+
+.leaflet-map-pane canvas { z-index: 100; }
+.leaflet-map-pane svg    { z-index: 200; }
+
+.leaflet-vml-shape {
+	width: 1px;
+	height: 1px;
+	}
+
+
+/* control positioning */
+
+.leaflet-control {
+	position: relative;
+	z-index: 800;
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+.leaflet-top,
+.leaflet-bottom {
+	position: absolute;
+	z-index: 1000;
+	pointer-events: none;
+	}
+.leaflet-top {
+	top: 0;
+	}
+.leaflet-right {
+	right: 0;
+	}
+.leaflet-bottom {
+	bottom: 0;
+	}
+.leaflet-left {
+	left: 0;
+	}
+.leaflet-control {
+	float: left;
+	clear: both;
+	}
+.leaflet-right .leaflet-control {
+	float: right;
+	}
+.leaflet-top .leaflet-control {
+	margin-top: 10px;
+	}
+.leaflet-bottom .leaflet-control {
+	margin-bottom: 10px;
+	}
+.leaflet-left .leaflet-control {
+	margin-left: 10px;
+	}
+.leaflet-right .leaflet-control {
+	margin-right: 10px;
+	}
+
+
+/* zoom and fade animations */
+
+.leaflet-fade-anim .leaflet-popup {
+	opacity: 0;
+	-webkit-transition: opacity 0.2s linear;
+	   -moz-transition: opacity 0.2s linear;
+	        transition: opacity 0.2s linear;
+	}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup {
+	opacity: 1;
+	}
+.leaflet-zoom-animated {
+	-webkit-transform-origin: 0 0;
+	    -ms-transform-origin: 0 0;
+	        transform-origin: 0 0;
+	}
+svg.leaflet-zoom-animated {
+	will-change: transform;
+}
+
+.leaflet-zoom-anim .leaflet-zoom-animated {
+	-webkit-transition: -webkit-transform 0.25s cubic-bezier(0,0,0.25,1);
+	   -moz-transition:    -moz-transform 0.25s cubic-bezier(0,0,0.25,1);
+	        transition:         transform 0.25s cubic-bezier(0,0,0.25,1);
+	}
+.leaflet-zoom-anim .leaflet-tile,
+.leaflet-pan-anim .leaflet-tile {
+	-webkit-transition: none;
+	   -moz-transition: none;
+	        transition: none;
+	}
+
+.leaflet-zoom-anim .leaflet-zoom-hide {
+	visibility: hidden;
+	}
+
+
+/* cursors */
+
+.leaflet-interactive {
+	cursor: pointer;
+	}
+.leaflet-grab {
+	cursor: -webkit-grab;
+	cursor:    -moz-grab;
+	cursor:         grab;
+	}
+.leaflet-crosshair,
+.leaflet-crosshair .leaflet-interactive {
+	cursor: crosshair;
+	}
+.leaflet-popup-pane,
+.leaflet-control {
+	cursor: auto;
+	}
+.leaflet-dragging .leaflet-grab,
+.leaflet-dragging .leaflet-grab .leaflet-interactive,
+.leaflet-dragging .leaflet-marker-draggable {
+	cursor: move;
+	cursor: -webkit-grabbing;
+	cursor:    -moz-grabbing;
+	cursor:         grabbing;
+	}
+
+/* marker & overlays interactivity */
+.leaflet-marker-icon,
+.leaflet-marker-shadow,
+.leaflet-image-layer,
+.leaflet-pane > svg path,
+.leaflet-tile-container {
+	pointer-events: none;
+	}
+
+.leaflet-marker-icon.leaflet-interactive,
+.leaflet-image-layer.leaflet-interactive,
+.leaflet-pane > svg path.leaflet-interactive,
+svg.leaflet-image-layer.leaflet-interactive path {
+	pointer-events: visiblePainted; /* IE 9-10 doesn't have auto */
+	pointer-events: auto;
+	}
+
+/* visual tweaks */
+
+.leaflet-container {
+	background: #ddd;
+	outline-offset: 1px;
+	}
+.leaflet-container a {
+	color: #0078A8;
+	}
+.leaflet-zoom-box {
+	border: 2px dotted #38f;
+	background: rgba(255,255,255,0.5);
+	}
+
+
+/* general typography */
+.leaflet-container {
+	font-family: "Helvetica Neue", Arial, Helvetica, sans-serif;
+	font-size: 12px;
+	font-size: 0.75rem;
+	line-height: 1.5;
+	}
+
+
+/* general toolbar styles */
+
+.leaflet-bar {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.65);
+	border-radius: 4px;
+	}
+.leaflet-bar a {
+	background-color: #fff;
+	border-bottom: 1px solid #ccc;
+	width: 26px;
+	height: 26px;
+	line-height: 26px;
+	display: block;
+	text-align: center;
+	text-decoration: none;
+	color: black;
+	}
+.leaflet-bar a,
+.leaflet-control-layers-toggle {
+	background-position: 50% 50%;
+	background-repeat: no-repeat;
+	display: block;
+	}
+.leaflet-bar a:hover,
+.leaflet-bar a:focus {
+	background-color: #f4f4f4;
+	}
+.leaflet-bar a:first-child {
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+	}
+.leaflet-bar a:last-child {
+	border-bottom-left-radius: 4px;
+	border-bottom-right-radius: 4px;
+	border-bottom: none;
+	}
+.leaflet-bar a.leaflet-disabled {
+	cursor: default;
+	background-color: #f4f4f4;
+	color: #bbb;
+	}
+
+.leaflet-touch .leaflet-bar a {
+	width: 30px;
+	height: 30px;
+	line-height: 30px;
+	}
+.leaflet-touch .leaflet-bar a:first-child {
+	border-top-left-radius: 2px;
+	border-top-right-radius: 2px;
+	}
+.leaflet-touch .leaflet-bar a:last-child {
+	border-bottom-left-radius: 2px;
+	border-bottom-right-radius: 2px;
+	}
+
+/* zoom control */
+
+.leaflet-control-zoom-in,
+.leaflet-control-zoom-out {
+	font: bold 18px 'Lucida Console', Monaco, monospace;
+	text-indent: 1px;
+	}
+
+.leaflet-touch .leaflet-control-zoom-in, .leaflet-touch .leaflet-control-zoom-out  {
+	font-size: 22px;
+	}
+
+
+/* layers control */
+
+.leaflet-control-layers {
+	box-shadow: 0 1px 5px rgba(0,0,0,0.4);
+	background: #fff;
+	border-radius: 5px;
+	}
+.leaflet-touch .leaflet-control-layers-toggle {
+	width: 44px;
+	height: 44px;
+	}
+.leaflet-control-layers .leaflet-control-layers-list,
+.leaflet-control-layers-expanded .leaflet-control-layers-toggle {
+	display: none;
+	}
+.leaflet-control-layers-expanded .leaflet-control-layers-list {
+	display: block;
+	position: relative;
+	}
+.leaflet-control-layers-expanded {
+	padding: 6px 10px 6px 6px;
+	color: #333;
+	background: #fff;
+	}
+.leaflet-control-layers-scrollbar {
+	overflow-y: scroll;
+	overflow-x: hidden;
+	padding-right: 5px;
+	}
+.leaflet-control-layers-selector {
+	margin-top: 2px;
+	position: relative;
+	top: 1px;
+	}
+.leaflet-control-layers label {
+	display: block;
+	font-size: 13px;
+	font-size: 1.08333em;
+	}
+.leaflet-control-layers-separator {
+	height: 0;
+	border-top: 1px solid #ddd;
+	margin: 5px -10px 5px -6px;
+	}
+
+
+/* attribution and scale controls */
+
+.leaflet-container .leaflet-control-attribution {
+	background: #fff;
+	background: rgba(255, 255, 255, 0.8);
+	margin: 0;
+	}
+.leaflet-control-attribution,
+.leaflet-control-scale-line {
+	padding: 0 5px;
+	color: #333;
+	line-height: 1.4;
+	}
+.leaflet-control-attribution a {
+	text-decoration: none;
+	}
+.leaflet-control-attribution a:hover,
+.leaflet-control-attribution a:focus {
+	text-decoration: underline;
+	}
+.leaflet-attribution-flag {
+	display: inline !important;
+	vertical-align: baseline !important;
+	width: 1em;
+	height: 0.6669em;
+	}
+.leaflet-left .leaflet-control-scale {
+	margin-left: 5px;
+	}
+.leaflet-bottom .leaflet-control-scale {
+	margin-bottom: 5px;
+	}
+.leaflet-control-scale-line {
+	border: 2px solid #777;
+	border-top: none;
+	line-height: 1.1;
+	padding: 2px 5px 1px;
+	white-space: nowrap;
+	-moz-box-sizing: border-box;
+	     box-sizing: border-box;
+	background: rgba(255, 255, 255, 0.8);
+	text-shadow: 1px 1px #fff;
+	}
+.leaflet-control-scale-line:not(:first-child) {
+	border-top: 2px solid #777;
+	border-bottom: none;
+	margin-top: -2px;
+	}
+.leaflet-control-scale-line:not(:first-child):not(:last-child) {
+	border-bottom: 2px solid #777;
+	}
+
+.leaflet-touch .leaflet-control-attribution,
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	box-shadow: none;
+	}
+.leaflet-touch .leaflet-control-layers,
+.leaflet-touch .leaflet-bar {
+	border: 2px solid rgba(0,0,0,0.2);
+	background-clip: padding-box;
+	}
+
+
+/* popup */
+
+.leaflet-popup {
+	position: absolute;
+	text-align: center;
+	margin-bottom: 20px;
+	}
+.leaflet-popup-content-wrapper {
+	padding: 1px;
+	text-align: left;
+	border-radius: 12px;
+	}
+.leaflet-popup-content {
+	margin: 13px 24px 13px 20px;
+	line-height: 1.3;
+	font-size: 13px;
+	font-size: 1.08333em;
+	min-height: 1px;
+	}
+.leaflet-popup-content p {
+	margin: 17px 0;
+	margin: 1.3em 0;
+	}
+.leaflet-popup-tip-container {
+	width: 40px;
+	height: 20px;
+	position: absolute;
+	left: 50%;
+	margin-top: -1px;
+	margin-left: -20px;
+	overflow: hidden;
+	pointer-events: none;
+	}
+.leaflet-popup-tip {
+	width: 17px;
+	height: 17px;
+	padding: 1px;
+
+	margin: -10px auto 0;
+	pointer-events: auto;
+
+	-webkit-transform: rotate(45deg);
+	   -moz-transform: rotate(45deg);
+	    -ms-transform: rotate(45deg);
+	        transform: rotate(45deg);
+	}
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+	background: white;
+	color: #333;
+	box-shadow: 0 3px 14px rgba(0,0,0,0.4);
+	}
+.leaflet-container a.leaflet-popup-close-button {
+	position: absolute;
+	top: 0;
+	right: 0;
+	border: none;
+	text-align: center;
+	width: 24px;
+	height: 24px;
+	font: 16px/24px Tahoma, Verdana, sans-serif;
+	color: #757575;
+	text-decoration: none;
+	background: transparent;
+	}
+.leaflet-container a.leaflet-popup-close-button:hover,
+.leaflet-container a.leaflet-popup-close-button:focus {
+	color: #585858;
+	}
+.leaflet-popup-scrolled {
+	overflow: auto;
+	}
+
+.leaflet-oldie .leaflet-popup-content-wrapper {
+	-ms-zoom: 1;
+	}
+.leaflet-oldie .leaflet-popup-tip {
+	width: 24px;
+	margin: 0 auto;
+
+	-ms-filter: "progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678)";
+	filter: progid:DXImageTransform.Microsoft.Matrix(M11=0.70710678, M12=0.70710678, M21=-0.70710678, M22=0.70710678);
+	}
+
+.leaflet-oldie .leaflet-control-zoom,
+.leaflet-oldie .leaflet-control-layers,
+.leaflet-oldie .leaflet-popup-content-wrapper,
+.leaflet-oldie .leaflet-popup-tip {
+	border: 1px solid #999;
+	}
+
+
+/* div icon */
+
+.leaflet-div-icon {
+	background: #fff;
+	border: 1px solid #666;
+	}
+
+
+/* Tooltip */
+/* Base styles for the element that has a tooltip */
+.leaflet-tooltip {
+	position: absolute;
+	padding: 6px;
+	background-color: #fff;
+	border: 1px solid #fff;
+	border-radius: 3px;
+	color: #222;
+	white-space: nowrap;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	pointer-events: none;
+	box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+	}
+.leaflet-tooltip.leaflet-interactive {
+	cursor: pointer;
+	pointer-events: auto;
+	}
+.leaflet-tooltip-top:before,
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	position: absolute;
+	pointer-events: none;
+	border: 6px solid transparent;
+	background: transparent;
+	content: "";
+	}
+
+/* Directions */
+
+.leaflet-tooltip-bottom {
+	margin-top: 6px;
+}
+.leaflet-tooltip-top {
+	margin-top: -6px;
+}
+.leaflet-tooltip-bottom:before,
+.leaflet-tooltip-top:before {
+	left: 50%;
+	margin-left: -6px;
+	}
+.leaflet-tooltip-top:before {
+	bottom: 0;
+	margin-bottom: -12px;
+	border-top-color: #fff;
+	}
+.leaflet-tooltip-bottom:before {
+	top: 0;
+	margin-top: -12px;
+	margin-left: -6px;
+	border-bottom-color: #fff;
+	}
+.leaflet-tooltip-left {
+	margin-left: -6px;
+}
+.leaflet-tooltip-right {
+	margin-left: 6px;
+}
+.leaflet-tooltip-left:before,
+.leaflet-tooltip-right:before {
+	top: 50%;
+	margin-top: -6px;
+	}
+.leaflet-tooltip-left:before {
+	right: 0;
+	margin-right: -12px;
+	border-left-color: #fff;
+	}
+.leaflet-tooltip-right:before {
+	left: 0;
+	margin-left: -12px;
+	border-right-color: #fff;
+	}
+
+/* Printing */
+
+@media print {
+	/* Prevent printers from removing background-images of controls. */
+	.leaflet-control {
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+		}
+	}
+
+
+
+/* leaflet essentials (inlined: external stylesheets are blocked in the preview) */
+.leaflet-container{overflow:hidden;position:relative;background-color:var(--mapbg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px;
+  outline:0;font:12px/1.4 var(--font-body);-webkit-tap-highlight-color:transparent}
+.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{user-select:none;-webkit-user-drag:none}
+.leaflet-container img.leaflet-tile{max-width:none!important;max-height:none!important}
+.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important}
+.leaflet-tile{visibility:hidden} .leaflet-tile-loaded{visibility:inherit}
+.leaflet-tile-pane{filter:var(--tilefilter)}
+.leaflet-pane{z-index:400} .leaflet-tile-pane{z-index:200} .leaflet-overlay-pane{z-index:400} .leaflet-shadow-pane{z-index:500}
+.leaflet-marker-pane{z-index:600} .leaflet-tooltip-pane{z-index:650} .leaflet-popup-pane{z-index:700}
+.leaflet-map-pane svg{z-index:200}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0} .leaflet-right{right:0} .leaflet-bottom{bottom:0} .leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right}
+.leaflet-top .leaflet-control{margin-top:10px} .leaflet-bottom .leaflet-control{margin-bottom:10px}
+.leaflet-left .leaflet-control{margin-left:10px} .leaflet-right .leaflet-control{margin-right:10px}
+.leaflet-zoom-animated{transform-origin:0 0}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-interactive{cursor:pointer} .leaflet-grab{cursor:grab} .leaflet-dragging .leaflet-grab{cursor:move}
+.leaflet-touch-drag{touch-action:none} .leaflet-touch-zoom{touch-action:pan-x pan-y} .leaflet-touch-drag.leaflet-touch-zoom{touch-action:none}
+.leaflet-fade-anim .leaflet-tile{will-change:opacity}
+.leaflet-bar{border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--surface)}
+.leaflet-bar a{display:block;width:32px;height:32px;line-height:32px;text-align:center;text-decoration:none;color:var(--fg);font-size:18px;font-weight:600;cursor:pointer;background:var(--surface)}
+.leaflet-bar a+a{border-top:1px solid var(--line)}
+.leaflet-bar a.leaflet-disabled{color:var(--muted);cursor:default}
+.leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 88%,transparent);color:var(--muted);padding:1px 6px;font-size:11px;border-radius:6px 0 0 0;margin:0!important}
+.leaflet-control-attribution a{color:var(--info)}
+.leaflet-tooltip{position:absolute;padding:2px 7px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:6px;white-space:nowrap;user-select:none;pointer-events:none;font-weight:600;font-size:12px}
+:root{--bg:#eef1f7;--card:#fff;--ink:#14213d;--mute:#59637a;--blue:#2b3fd6;--sun:#ffc933;--ok:#0b7a63;--bad:#b42318;--line:#d5dae6}
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;padding-left:220px}
+h1,h2,h3,.brand{font-family:'Barlow Semi Condensed',sans-serif;line-height:1.1}h2{font-size:2.3rem;margin-bottom:18px}h3{margin-bottom:12px;font-size:1.3rem}
+nav{position:fixed;inset:0 auto 0 0;width:220px;background:var(--ink);padding:22px 14px;display:flex;flex-direction:column;gap:4px;z-index:2000}
+.brand{color:#fff;font-size:1.5rem;margin:0 8px 24px}
+nav button{all:unset;cursor:pointer;color:#c9d0e4;padding:10px 12px;border-radius:6px;font-weight:500}
+nav button[aria-selected=true]{background:var(--sun);color:var(--ink)}
+main{max-width:1040px;margin:auto;padding:32px 24px 60px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}.col{display:grid;gap:16px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+.hero{background:var(--blue);color:#fff;border-radius:18px;padding:40px 32px}.hero h1{font-size:clamp(2.4rem,6vw,4.2rem);max-width:12ch}.hero p{margin:12px 0 24px;max-width:46ch}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--ink);background:none;border-radius:8px;padding:10px 16px;font-weight:600;cursor:pointer}
+.primary,.info{background:var(--sun);border-color:var(--sun);color:var(--ink)}.wide{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.grow{flex:1}
+.f{display:grid;gap:4px;font-weight:500;flex:1;min-width:0}select,input[type=text],input[type=number]{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.muted{color:var(--mute)}.small{font-size:.875rem}.num{font-variant-numeric:tabular-nums}
+.line{display:grid;grid-template-columns:repeat(4,1fr);margin:36px 0;position:relative}.line:before{content:"";position:absolute;top:9px;left:12%;right:12%;height:6px;background:var(--blue)}
+.line button{all:unset;cursor:pointer;text-align:center;font-weight:600;position:relative}.line button:before{content:"";display:block;width:14px;height:14px;border:5px solid var(--blue);background:#fff;border-radius:50%;margin:0 auto 8px}.line button:hover{color:var(--blue)}
+.info3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid var(--line);padding-top:20px}
+.fare{display:flex;justify-content:space-between;align-items:center;border-top:2px dashed var(--line);margin:18px 0;padding-top:14px}.fare strong{font-size:2rem}
+.steps{list-style:none;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;font-size:.8rem}.steps li{border-top:6px solid var(--line);padding-top:6px}.steps .done{border-color:var(--ok)}.steps .now{border-color:var(--sun);font-weight:600}
+.msg{margin-top:14px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+.validator{padding:14px;border:2px dashed var(--line);border-radius:8px;margin:12px 0;text-align:center}.v-read{border-color:var(--blue)}.v-ok{border-color:var(--ok);color:var(--ok)}.v-err{border-color:var(--bad);color:var(--bad)}
+[aria-pressed=true],.paytabs [aria-selected=true]{background:var(--ink);color:#fff}.paytabs{display:flex;gap:8px;margin-bottom:12px}#walletChips{display:flex;flex-wrap:wrap;gap:6px}
+canvas{display:block;margin:12px auto;width:200px;height:200px}
+.stub{background:#fff;border:2px dashed var(--ink);border-radius:8px;padding:18px}.ln{display:flex;justify-content:space-between;gap:12px;padding:3px 0}hr{border:0;border-top:1px solid var(--line);margin:8px 0}
+.map{height:420px;border-radius:12px;background:#dde3ee;isolation:isolate}
+.pin-taxi{display:grid;place-items:center;width:34px;height:34px;background:var(--sun);border:2px solid var(--ink);border-radius:50%}.pin-pax{display:block;width:18px;height:18px;background:var(--blue);border:3px solid #fff;border-radius:50%}
+.stop-dot{stroke:#14213d;fill:#fff;fill-opacity:1}.route-pickup{stroke:#b77900;stroke-dasharray:6 8;fill:none;stroke-width:4}.route-trip{stroke:#2b3fd6;fill:none;stroke-width:5}
+#seatRow{display:grid;grid-template-columns:repeat(2,52px);gap:8px;margin:14px 0 8px}#seatRow i{height:40px;border:2px solid var(--ink);border-radius:12px 12px 5px 5px}#seatRow i.on{background:var(--sun)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.tiles .card b{display:block;font-size:1.6rem}
+.tbl{overflow-x:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}.r{text-align:right}.empty{padding:24px;color:var(--mute);white-space:normal}
+.stopgrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}summary{cursor:pointer;font-weight:600}
+@media(max-width:800px){body{padding:0 0 110px}nav{inset:auto 0 0 0;width:auto;display:grid;grid-template-columns:repeat(3,1fr);padding:6px;text-align:center;font-size:.85rem}.brand{display:none}nav button{padding:8px 2px}.two,.info3,.stopgrid{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.map{height:300px}main{padding:18px 14px}}
+</style></head><body>
+<nav id="tabs" aria-label="Main"><div class="brand">MIIT Hostel Link</div><button data-tab="home">Home</button><button data-tab="book">Book a ride</button><button data-tab="journey">My journey</button><button data-tab="driver">Driver portal</button><button data-tab="transactions">Transactions</button><button data-tab="routes">Routes & fares</button></nav><main>
+<section id="tab-home"><div class="hero"><h1>From hostel to campus, one seat at a time</h1><p>A six-seat MPV taxi between UniKL MIIT and nearby student hostels. See your fare before you book.</p><button class="btn primary" data-stop="ha">Book a ride</button></div>
+<div class="line" aria-label="Choose a stop"><button data-stop="hb">Hostel B</button><button data-stop="miit">MIIT</button><button data-stop="ha">Hostel A</button><button data-stop="hc">Hostel C</button></div>
+<div class="info3"><div><h3>Pick your stops</h3><p>Tap a stop above to start a booking. The line shows stops, not driving order.</p></div><div><h3>Pay on arrival</h3><p>Use the demo Touch ’n Go card or an e-wallet QR when the taxi reaches you.</p></div><div><h3>Follow the taxi</h3><p>Watch it on the map from pickup to drop-off.</p></div></div></section>
+
+<section id="tab-book" hidden><h2>Book a ride</h2><div class="card" style="max-width:580px"><div class="col"><label class="f">Pickup<select id="pFrom"></select></label><label class="f">Drop-off<select id="pTo"></select></label><label class="f">Seats<select id="pSeats"></select></label></div>
+<div class="fare"><span class="muted" id="pFareNote"></span><strong class="num" id="pFare"></strong></div><button class="btn primary wide" id="pBook">Request taxi</button><button class="btn wide" id="goJ" data-go hidden onclick="location.hash='journey'">View my journey</button></div></section>
+
+<section id="tab-journey" hidden><h2>My journey</h2><div class="two"><div class="col"><div class="card"><ol class="steps" id="steps"><li>Requested</li><li>On the way</li><li>Pay</li><li>On trip</li><li>Arrived</li></ol><p class="msg" id="pMsg" role="status"></p><div class="row" style="margin-top:12px"><button class="btn" id="pCancel" hidden>Cancel trip</button><button class="btn primary" id="pNew" hidden>Book another trip</button></div></div>
+<div class="card" id="payBox" hidden><h3>Pay <span id="payDue"></span> to board</h3><div class="paytabs" role="tablist"><button class="btn" role="tab" id="tabCard" aria-selected="true">Touch ’n Go card</button><button class="btn" role="tab" id="tabWallet" aria-selected="false">E-wallet QR</button></div>
+<div id="payCard"><p>Demo card balance <b id="cardBal"></b></p><div class="validator" id="validator"><div id="vText" role="status"></div></div><button class="btn info wide" id="btnTap">Tap card</button><div class="row" style="margin-top:10px">Reload<button class="btn reload" data-amt="10">+RM10</button><button class="btn reload" data-amt="20">+RM20</button><button class="btn reload" data-amt="50">+RM50</button></div></div>
+<div id="payWallet" hidden><div id="walletChips"></div><canvas id="qr" width="264" height="264" aria-label="Demo payment QR code"></canvas><p class="small muted">Demo QR only. No money moves.</p><div class="validator" id="wvalidator"><div id="wText" role="status"></div></div><button class="btn info wide" id="btnWallet">Approve in wallet</button></div></div>
+<div class="stub" id="stub" hidden><h3>Receipt <span id="stId"></span></h3><div class="ln"><span>Route</span><span id="stRoute"></span></div><div class="ln"><span>Seats</span><span id="stSeats"></span></div><div class="ln"><span>Paid by</span><span id="stMethod"></span></div><div class="ln"><span>Time</span><span id="stTime"></span></div><hr><div class="ln"><b>Total</b><b id="stTotal"></b></div></div></div>
+<div class="col"><div class="map" id="pMap"></div><div class="row"><button class="btn" id="btnLoc">Use my phone GPS</button><span class="small muted grow" id="locMsg">Your marker follows the pickup stop until you turn on GPS.</span></div></div></div></section>
+
+<section id="tab-driver" hidden><h2>Driver portal</h2><div class="two"><div class="col"><div class="card"><label><input type="checkbox" id="dOnline"> Online for trips</label><div class="row" style="margin-top:12px"><label class="f">Position<select id="dSrc"><option value="sim">Simulated drive</option><option value="device">Device GPS</option></select></label><label class="f">Speed<select id="dSpeed"><option value="1">1x</option><option value="4">4x</option><option value="8" selected>8x</option><option value="20">20x</option></select></label></div><p class="small muted" id="dGpsMsg" style="margin-top:8px"></p></div>
+<div class="card" id="reqCard" hidden><h3>Trip request</h3><p id="rqRoute"></p><p class="muted" id="rqMeta"></p><div class="row" style="margin-top:12px"><button class="btn primary grow" id="btnAccept">Accept</button><button class="btn" id="btnDecline">Decline</button></div><p class="small" id="rqHint"></p></div>
+<div class="card"><h3>Current trip</h3><p id="dStatus" role="status"></p><div id="seatRow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><p class="muted" id="seatTxt"></p><div class="row" style="margin-top:10px"><button class="btn" id="btnArrived" hidden>Arrived at pickup</button><button class="btn" id="btnStart" hidden>Start trip</button><button class="btn" id="btnComplete" hidden>Complete trip</button></div></div></div><div class="map" id="dMap"></div></div></section>
+
+<section id="tab-transactions" hidden><h2>Transactions</h2><div class="tiles"><div class="card"><b id="sumTotal"></b>Total fares</div><div class="card"><b id="sumTrips"></b>Paid trips</div><div class="card"><b id="sumCard"></b>Card settlement</div><div class="card"><b id="sumWallet"></b>E-wallet settlement</div></div><div class="card tbl"><table><thead><tr><th>Time</th><th>Trip</th><th>Seats</th><th>Method</th><th class="r">RM</th></tr></thead><tbody id="ledgerBody"></tbody></table></div></section>
+
+<section id="tab-routes" hidden><h2>Routes &amp; fares</h2><div class="col"><div class="card"><h3>Fare per seat</h3><div class="tbl"><table id="matrix"></table></div><p class="small muted">Base fare plus distance, with a minimum, rounded to 5 sen. Distances are estimated if road routing is unavailable.</p></div>
+<details class="card"><summary>Edit fare rates</summary><div class="row" style="margin-top:12px"><label class="f">Base (RM)<input type="number" id="tBase" min="0" step="0.1" value="1.50"></label><label class="f">Per km (RM)<input type="number" id="tKm" min="0" step="0.1" value="0.80"></label><label class="f">Minimum (RM)<input type="number" id="tMin" min="0" step="0.1" value="2.00"></label></div></details>
+<details class="card"><summary>Edit stop locations</summary><div id="stopEd" class="col" style="margin-top:12px"></div></details></div></section>
+<div hidden><input type="checkbox" id="failNext"><button id="btnReset">Reset</button></div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+(function(){
+'use strict';
+var MAX_SEATS=6, SPEED_MS=8.33; // 30 km/h
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var rm=function(n){return 'RM'+n.toFixed(2)};
+var sleep=function(ms){return new Promise(function(r){setTimeout(r,ms)})};
+
+var S={
+  stops:[
+    {id:'miit',name:'UniKL MIIT, Jalan Sultan Ismail',short:'MIIT',lat:3.1593343,lon:101.7013095},
+    {id:'ha',name:'Hostel A, 16 Jalan Raja Ali, Kampung Baru',short:'Hostel A',lat:3.160967,lon:101.704825},
+    {id:'hb',name:'Hostel B, Jalan Tandok, Bangsar',short:'Hostel B',lat:3.124926,lon:101.674092},
+    {id:'hc',name:'Hostel C, 113 Jalan Raja Abdullah, Kampung Baru',short:'Hostel C',lat:3.167188,lon:101.703138}
+  ],
+  tariff:{base:1.5,perKm:0.8,min:2.0},
+  online:false, src:'sim', speed:8,
+  taxi:{lat:3.1600,lon:101.7025}, pax:null, paxDevice:false,
+  trip:null, routes:{pickup:null,trip:null}, remainingM:0, moving:false,
+  ledger:[], card:{balance:20}, payTab:'card', wallet:'TnG eWallet', failNext:false, payBusy:false
+};
+var STOP_BY=function(id){return S.stops.filter(function(s){return s.id===id})[0]};
+
+/* ---------- geometry, routing, fares ---------- */
+function hav(a,b){
+  var t=function(x){return x*Math.PI/180}, dLat=t(b.lat-a.lat), dLon=t(b.lon-a.lon);
+  var h=Math.pow(Math.sin(dLat/2),2)+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.pow(Math.sin(dLon/2),2);
+  return 2*6371*Math.asin(Math.sqrt(h));
+}
+function lineLen(pts){var m=0;for(var i=1;i<pts.length;i++)m+=hav(pts[i-1],pts[i]);return m}
+var pathCache={};
+var key=function(a,b){return a.lat.toFixed(5)+','+a.lon.toFixed(5)+'>'+b.lat.toFixed(5)+','+b.lon.toFixed(5)};
+function fetchOSRM(a,b){
+  var ctrl=new AbortController(), t=setTimeout(function(){ctrl.abort()},3000);
+  var url='https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=full&geometries=geojson';
+  return fetch(url,{signal:ctrl.signal}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+    var rt=j.routes&&j.routes[0]; if(!rt)throw 0;
+    return {pts:rt.geometry.coordinates.map(function(c){return {lat:c[1],lon:c[0]}}),km:rt.distance/1000,routed:true};
+  }).catch(function(){return null}).then(function(v){clearTimeout(t);return v});
+}
+function getPath(a,b){
+  var k=key(a,b);
+  if(!pathCache[k]){
+    pathCache[k]=fetchOSRM(a,b).then(function(r){
+      if(r)return r;
+      return {pts:[{lat:a.lat,lon:a.lon},{lat:b.lat,lon:b.lon}],km:hav(a,b)*1.3,routed:false};
+    });
+  }
+  return pathCache[k];
+}
+var doneKm={};
+function estKm(a,b){var k=key(a,b);return doneKm[k]!==undefined?doneKm[k]:hav(a,b)*1.3}
+function perSeat(km){var raw=Math.max(S.tariff.min,S.tariff.base+S.tariff.perKm*km);return Math.round(raw*20)/20}
+function prefetch(a,b){return getPath(a,b).then(function(r){doneKm[key(a,b)]=r.km;return r})}
+function prefetchAll(){
+  var jobs=[];
+  S.stops.forEach(function(a){S.stops.forEach(function(b){if(a!==b)jobs.push(prefetch(a,b))})});
+  Promise.all(jobs).then(function(){renderMatrix();quote()});
+}
+
+/* ---------- sound ---------- */
+var actx=null;
+function beep(ok){
+  try{
+    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+    var o=actx.createOscillator(), g=actx.createGain();
+    o.frequency.value=ok?880:220; o.type='sine'; g.gain.value=.08;
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+(ok?.15:.35));
+  }catch(e){}
+}
+
+/* ---------- maps ---------- */
+var views={};
+var TAXI_SVG='<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.9 1.3L19 11h.5A1.5 1.5 0 0 1 21 12.5V17h-2v1.5a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1V17H8v1.5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V17H3v-4.5A1.5 1.5 0 0 1 4.5 11zm3.1-3-1 3h9.8l-1-3z"/></svg>';
+function ensureView(name,elId){
+  var el=$(elId);
+  if(views[name]){setTimeout(function(){views[name].map.invalidateSize()},30);return}
+  if(typeof L==='undefined'){el.innerHTML='<p class="empty">The map library did not load. Check your connection and reload.</p>';return}
+  var map=L.map(el,{zoomControl:true}).setView([3.158,101.703],15);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{referrerPolicy:'strict-origin-when-cross-origin',maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'}).addTo(map);
+  var v={map:map,stops:L.layerGroup().addTo(map),route:L.layerGroup().addTo(map)};
+  v.taxi=L.marker([S.taxi.lat,S.taxi.lon],{icon:L.divIcon({className:'',html:'<span class="pin-taxi">'+TAXI_SVG+'</span>',iconSize:[34,34],iconAnchor:[17,17]}),zIndexOffset:500,interactive:false,keyboard:false}).addTo(map);
+  v.taxi.bindTooltip('Driver',{permanent:true,direction:'left',offset:[-18,0]});
+  v.pax=L.marker([S.pax.lat,S.pax.lon],{icon:L.divIcon({className:'',html:'<span class="pin-pax"></span>',iconSize:[18,18],iconAnchor:[9,9]}),zIndexOffset:400,interactive:false,keyboard:false}).addTo(map);
+  v.pax.bindTooltip('You',{permanent:true,direction:'bottom',offset:[0,10]});
+  views[name]=v;
+  drawStops(v);drawRoutes();
+  map.fitBounds(L.latLngBounds(S.stops.map(function(s){return [s.lat,s.lon]})),{padding:[44,44]});
+  setTimeout(function(){map.invalidateSize()},50);
+}
+function drawStops(v){
+  v.stops.clearLayers();
+  S.stops.forEach(function(s){
+    L.circleMarker([s.lat,s.lon],{radius:8,className:'stop-dot',interactive:false}).bindTooltip(s.short,{permanent:true,direction:'top',offset:[0,-8]}).addTo(v.stops);
+  });
+}
+function drawRoutes(){
+  Object.keys(views).forEach(function(n){
+    var v=views[n];v.route.clearLayers();
+    if(S.routes.pickup)L.polyline(S.routes.pickup.map(function(p){return [p.lat,p.lon]}),{className:'route-pickup',interactive:false}).addTo(v.route);
+    if(S.routes.trip)L.polyline(S.routes.trip.map(function(p){return [p.lat,p.lon]}),{className:'route-trip',interactive:false}).addTo(v.route);
+  });
+}
+function updateMarkers(){
+  Object.keys(views).forEach(function(n){
+    var v=views[n];
+    v.taxi.setLatLng([S.taxi.lat,S.taxi.lon]);
+    v.pax.setLatLng([S.pax.lat,S.pax.lon]);
+  });
+}
+
+/* ---------- movement ---------- */
+var mover=null;
+function stopMove(){if(mover){clearInterval(mover.timer);mover=null}S.moving=false}
+function setTaxi(p){
+  S.taxi={lat:p.lat,lon:p.lon};
+  if(S.trip&&(S.trip.stage==='ontrip'))S.pax={lat:p.lat,lon:p.lon};
+  updateMarkers();
+}
+function moveAlong(pts,onDone){
+  stopMove();
+  var cum=[0];for(var i=1;i<pts.length;i++)cum.push(cum[i-1]+hav(pts[i-1],pts[i])*1000);
+  var total=cum[cum.length-1];
+  if(total<1){setTaxi(pts[pts.length-1]);S.remainingM=0;onDone&&onDone();return}
+  var d=0,last=performance.now();S.moving=true;S.remainingM=total;
+  mover={timer:setInterval(function(){
+    var now=performance.now(),dt=(now-last)/1000;last=now;
+    d+=SPEED_MS*S.speed*dt;
+    if(d>=total){stopMove();S.remainingM=0;setTaxi(pts[pts.length-1]);render();onDone&&onDone();return}
+    var k=1;while(cum[k]<d)k++;
+    var f=(d-cum[k-1])/((cum[k]-cum[k-1])||1);
+    setTaxi({lat:pts[k-1].lat+(pts[k].lat-pts[k-1].lat)*f,lon:pts[k-1].lon+(pts[k].lon-pts[k-1].lon)*f});
+    S.remainingM=total-d;render();
+  },100)};
+}
+
+/* ---------- trip flow ---------- */
+function rid(){return 'T'+Math.floor(Date.now()/1000).toString(36).toUpperCase().slice(-5)+Math.floor(Math.random()*90+10)}
+function sel(){return {from:STOP_BY($('#pFrom').value),to:STOP_BY($('#pTo').value),seats:parseInt($('#pSeats').value,10)||1}}
+function quote(){
+  var q=sel();
+  if(!q.from||!q.to||q.from===q.to){$('#pFare').textContent='RM0.00';$('#pFareNote').textContent='Pick two different stops';return null}
+  var km=estKm(q.from,q.to),ps=perSeat(km),total=ps*q.seats;
+  $('#pFare').textContent=rm(total);
+  $('#pFareNote').textContent=rm(ps)+' per seat, '+km.toFixed(1)+' km, '+q.seats+(q.seats>1?' seats':' seat');
+  return {km:km,perSeat:ps,total:total};
+}
+function activeTrip(){return S.trip&&S.trip.stage!=='done'&&S.trip.stage!=='declined'}
+function requestRide(){
+  if(activeTrip())return;
+  var q=sel();
+  if(q.from===q.to){setPMsg('Choose two different stops.','bad');return}
+  $('#pBook').disabled=true;
+  getPath(q.from,q.to).then(function(r){
+    doneKm[key(q.from,q.to)]=r.km;
+    var ps=perSeat(r.km);
+    S.trip={id:rid(),from:q.from,to:q.to,seats:q.seats,perSeat:ps,fare:Math.round(ps*q.seats*100)/100,km:r.km,stage:'requested',paid:null};
+    if(!S.paxDevice)S.pax={lat:q.from.lat,lon:q.from.lon};
+    updateMarkers();render();showTab('journey');
+  });
+}
+function cancelTrip(){
+  if(!S.trip||(S.trip.stage!=='requested'&&S.trip.stage!=='arriving'&&S.trip.stage!=='pay'))return;
+  stopMove();S.routes={pickup:null,trip:null};drawRoutes();S.trip=null;S.payBusy=false;render();
+}
+function newTrip(){
+  stopMove();S.routes={pickup:null,trip:null};drawRoutes();S.trip=null;
+  if(!S.paxDevice){var f=STOP_BY($('#pFrom').value);S.pax={lat:f.lat,lon:f.lon}}
+  updateMarkers();render();showTab('book');
+}
+function acceptTrip(){
+  var t=S.trip;if(!t||t.stage!=='requested'||!S.online)return;
+  t.stage='arriving';render();
+  getPath(S.taxi,t.from).then(function(r){
+    if(S.trip!==t||t.stage!=='arriving')return;
+    S.routes.pickup=r.pts;drawRoutes();
+    S.remainingM=r.km*1000;
+    if(S.src==='sim')moveAlong(r.pts,arrivedPickup);
+    render();
+  });
+}
+function declineTrip(){var t=S.trip;if(!t||t.stage!=='requested')return;t.stage='declined';render()}
+function arrivedPickup(){
+  var t=S.trip;if(!t||t.stage!=='arriving')return;
+  stopMove();t.stage='pay';S.routes.pickup=null;drawRoutes();prepPay();render();
+}
+function startTrip(){
+  var t=S.trip;if(!t||t.stage!=='paid')return;
+  t.stage='ontrip';render();
+  getPath(t.from,t.to).then(function(r){
+    if(S.trip!==t||t.stage!=='ontrip')return;
+    S.routes.trip=r.pts;drawRoutes();S.remainingM=r.km*1000;
+    if(S.src==='sim')moveAlong(r.pts,completeTrip);
+    render();
+  });
+}
+function completeTrip(){
+  var t=S.trip;if(!t||t.stage!=='ontrip')return;
+  stopMove();t.stage='done';S.remainingM=0;S.routes={pickup:null,trip:null};drawRoutes();render();
+}
+function checkArrival(){
+  var t=S.trip;if(!t||S.src!=='device')return;
+  if(t.stage==='arriving'&&hav(S.taxi,t.from)<0.06)arrivedPickup();
+  if(t.stage==='ontrip'&&hav(S.taxi,t.to)<0.06)completeTrip();
+}
+
+/* ---------- payment ---------- */
+function vState(el,cls,text,tid){
+  el.className='validator'+(cls?' v-'+cls:'');
+  if(el.id==='wvalidator')el.style.padding='12px';
+  $(tid).textContent=text;
+}
+function prepPay(){
+  var t=S.trip;if(!t)return;
+  S.payBusy=false;
+  $('#payDue').textContent=rm(t.fare);
+  vState($('#validator'),'','Hold your card on the reader.','#vText');
+  vState($('#wvalidator'),'','Waiting for payment.','#wText');
+  drawQR($('#qr'),'DEMO-PAY|'+t.id+'|'+t.fare.toFixed(2)+'|'+S.wallet);
+}
+function completePayment(method,detail){
+  var t=S.trip;if(!t||t.stage!=='pay')return;
+  t.paid={method:method,detail:detail,at:new Date()};
+  t.stage='paid';
+  S.ledger.unshift({id:t.id,time:t.paid.at.toISOString(),from:t.from.short,to:t.to.short,seats:t.seats,amount:t.fare,method:method});
+  saveLedger();renderLedger();render();
+  if(S.src==='sim')setTimeout(startTrip,1500);
+}
+function tapCard(){
+  var t=S.trip;if(!t||t.stage!=='pay'||S.payBusy)return;
+  S.payBusy=true;render();
+  vState($('#validator'),'read','Reading card...','#vText');
+  sleep(800).then(function(){
+    if(S.trip!==t||t.stage!=='pay'){S.payBusy=false;return}
+    if(S.failNext){S.failNext=false;$('#failNext').checked=false;beep(false);vState($('#validator'),'err','Card read error. Tap again.','#vText');S.payBusy=false;render();return}
+    if(S.card.balance+0.001<t.fare){beep(false);vState($('#validator'),'err','Balance '+rm(S.card.balance)+' is below the fare. Reload the card.','#vText');S.payBusy=false;render();return}
+    S.card.balance=Math.round((S.card.balance-t.fare)*100)/100;
+    beep(true);vState($('#validator'),'ok','Tap OK. '+rm(t.fare)+' deducted. Balance '+rm(S.card.balance)+'.','#vText');
+    S.payBusy=false;completePayment("Touch 'n Go card",'');
+  });
+}
+function approveWallet(){
+  var t=S.trip;if(!t||t.stage!=='pay'||S.payBusy)return;
+  S.payBusy=true;render();
+  vState($('#wvalidator'),'read','Waiting for '+S.wallet+' approval...','#wText');
+  sleep(1300).then(function(){
+    if(S.trip!==t||t.stage!=='pay'){S.payBusy=false;return}
+    if(S.failNext){S.failNext=false;$('#failNext').checked=false;beep(false);vState($('#wvalidator'),'err',S.wallet+' declined the payment. Try again or use the card.','#wText');S.payBusy=false;render();return}
+    beep(true);vState($('#wvalidator'),'ok','Approved by '+S.wallet+'. '+rm(t.fare)+' paid.','#wText');
+    S.payBusy=false;completePayment('E-wallet ('+S.wallet+')','');
+  });
+}
+function drawQR(canvas,text){
+  var ctx=canvas.getContext('2d'),size=canvas.width,n=0,dark=null;
+  try{
+    if(typeof qrcode==='function'){var q=qrcode(0,'M');q.addData(text);q.make();n=q.getModuleCount();dark=function(r,c){return q.isDark(r,c)}}
+  }catch(e){dark=null}
+  if(!dark){
+    n=25;var seed=0;for(var i=0;i<text.length;i++)seed=(seed*31+text.charCodeAt(i))>>>0;
+    var fin=function(r,c,r0,c0){var a=r-r0,b=c-c0;if(a<0||b<0||a>6||b>6)return null;return a===0||a===6||b===0||b===6||(a>=2&&a<=4&&b>=2&&b<=4)};
+    dark=function(r,c){
+      var f=fin(r,c,0,0);if(f===null)f=fin(r,c,0,n-7);if(f===null)f=fin(r,c,n-7,0);
+      if(f!==null)return f;
+      return (((r*73856093)^(c*19349663)^seed)>>>0)%3===0;
+    };
+  }
+  var m=Math.floor(size/(n+2)),off=Math.floor((size-m*n)/2);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,size,size);ctx.fillStyle='#000';
+  for(var r=0;r<n;r++)for(var c=0;c<n;c++)if(dark(r,c))ctx.fillRect(off+c*m,off+r*m,m,m);
+}
+
+/* ---------- GPS ---------- */
+var watchP=null,watchD=null;
+function watchGPS(onPos,onErr){
+  if(!('geolocation' in navigator)){onErr('This browser has no location support.');return null}
+  try{
+    return navigator.geolocation.watchPosition(function(p){onPos({lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy})},
+      function(e){onErr(e&&e.message?e.message:'Location was blocked.')},{enableHighAccuracy:true,maximumAge:2000,timeout:15000});
+  }catch(e){onErr('Location is not available in this view.');return null}
+}
+function togglePaxGPS(){
+  if(S.paxDevice){
+    if(watchP!==null)navigator.geolocation.clearWatch(watchP);
+    watchP=null;S.paxDevice=false;$('#btnLoc').textContent='Use my phone GPS';
+    $('#locMsg').textContent='Your marker follows the pickup stop until you turn on GPS.';
+    if(!activeTrip()){var f=STOP_BY($('#pFrom').value);S.pax={lat:f.lat,lon:f.lon};updateMarkers()}
+    return;
+  }
+  $('#locMsg').textContent='Asking for your location...';
+  watchP=watchGPS(function(p){
+    S.paxDevice=true;S.pax={lat:p.lat,lon:p.lon};updateMarkers();
+    $('#btnLoc').textContent='Stop using GPS';
+    $('#locMsg').textContent='Your GPS position, accurate to about '+Math.round(p.acc)+' m.';
+    Object.keys(views).forEach(function(n){});
+  },function(msg){
+    watchP=null;S.paxDevice=false;$('#btnLoc').textContent='Use my phone GPS';
+    $('#locMsg').textContent='GPS is not available here ('+msg+'). The marker stays on the pickup stop. Open the downloaded file in a browser and allow location to use it.';
+  });
+}
+function setSrc(v){
+  S.src=v;
+  if(watchD!==null){navigator.geolocation.clearWatch(watchD);watchD=null}
+  if(v==='device'){
+    $('#dGpsMsg').textContent='Asking for your location...';
+    watchD=watchGPS(function(p){
+      setTaxi({lat:p.lat,lon:p.lon});
+      $('#dGpsMsg').textContent='Using device GPS, accurate to about '+Math.round(p.acc)+' m. Arrival is detected within 60 m of a stop.';
+      checkArrival();render();
+    },function(msg){
+      watchD=null;S.src='sim';$('#dSrc').value='sim';
+      $('#dGpsMsg').textContent='Device GPS is not available here ('+msg+'). Switched back to the simulated drive.';render();
+    });
+  }else{
+    $('#dGpsMsg').textContent='Simulated drive moves the taxi along the route at about 30 km/h, scaled by the speed.';
+  }
+  render();
+}
+
+/* ---------- ledger ---------- */
+function loadLedger(){try{var s=localStorage.getItem('miit-hostel-ledger');if(s){var a=JSON.parse(s);if(Array.isArray(a))S.ledger=a}}catch(e){}}
+function saveLedger(){try{localStorage.setItem('miit-hostel-ledger',JSON.stringify(S.ledger))}catch(e){}}
+function cell(tr,text,cls){var td=document.createElement('td');td.textContent=text;if(cls)td.className=cls;tr.appendChild(td);return td}
+function renderLedger(){
+  var tb=$('#ledgerBody');tb.textContent='';
+  var tot=0,card=0,wal=0;
+  S.ledger.forEach(function(e){
+    tot+=e.amount;if(e.method.indexOf('card')>-1)card+=e.amount;else wal+=e.amount;
+    var tr=document.createElement('tr');
+    var d=new Date(e.time);
+    cell(tr,d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),'num');
+    cell(tr,e.from+' to '+e.to);cell(tr,String(e.seats),'num');
+    cell(tr,e.method.indexOf('card')>-1?"TnG card":e.method.replace('E-wallet (','').replace(')',''));
+    cell(tr,e.amount.toFixed(2),'r num');
+    tb.appendChild(tr);
+  });
+  if(!S.ledger.length){var tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='empty';td.textContent='No paid trips yet. Book and pay for a trip on Book a ride.';tr.appendChild(td);tb.appendChild(tr)}
+  $('#sumTotal').textContent=rm(tot);$('#sumTrips').textContent=String(S.ledger.length);
+  $('#sumCard').textContent=rm(card);$('#sumWallet').textContent=rm(wal);
+}
+
+/* ---------- render ---------- */
+function setPMsg(text,cls){var m=$('#pMsg');m.textContent=text;m.className='msg'+(cls?' '+cls:'')}
+function etaMin(){
+  var t=S.trip;if(!t)return 0;
+  var km;
+  if(S.moving||S.remainingM>0)km=S.remainingM/1000;
+  else{var tgt=t.stage==='arriving'?t.from:t.to;km=hav(S.taxi,tgt)*1.3}
+  return Math.max(1,Math.round(km/30*60));
+}
+function render(){
+  var t=S.trip,st=t?t.stage:'idle';
+  var order=['requested','arriving','pay','ontrip','done'];
+  var idx=st==='paid'?3:order.indexOf(st);
+  $$('#steps li').forEach(function(li,i){li.className=(i<idx||st==='done'&&i<=4)?'done':(i===idx?'now':'')});
+  var msg='',cls='';
+  if(st==='idle')msg='No trip yet. Book a ride to start.';
+  else if(st==='requested')msg=S.online?'Request sent. Waiting for the driver to accept.':'Request sent. No driver is online yet. Open the Driver portal and switch on Online for trips.';
+  else if(st==='arriving')msg='Taxi is on the way, about '+etaMin()+' min away.';
+  else if(st==='pay')msg='Taxi has arrived. Pay '+rm(t.fare)+' to board.';
+  else if(st==='paid')msg='Payment received. Boarding validated.';
+  else if(st==='ontrip')msg='On the way to '+t.to.short+', about '+etaMin()+' min left.';
+  else if(st==='done'){msg='Arrived at '+t.to.name+'. Thank you for riding.';cls='ok'}
+  else if(st==='declined'){msg='The driver could not take this trip. You were not charged.';cls='bad'}
+  if(!(cls==='bad'&&$('#pMsg').className.indexOf('bad')>-1&&st==='idle'))setPMsg(msg,cls);
+  var busy=activeTrip();
+  $('#pFrom').disabled=busy;$('#pTo').disabled=busy;$('#pSeats').disabled=busy;
+  $('#pBook').hidden=busy;$('#pBook').disabled=false;$('#goJ').hidden=!busy;
+  $('#pCancel').hidden=!(st==='requested'||st==='arriving'||st==='pay');
+  $('#pNew').hidden=!(st==='done'||st==='declined');
+  $('#payBox').hidden=st!=='pay';
+  $('#cardBal').textContent=rm(S.card.balance);
+  $('#btnTap').disabled=S.payBusy;$('#btnWallet').disabled=S.payBusy;
+  var paid=t&&t.paid&&(st==='paid'||st==='ontrip'||st==='done');
+  $('#stub').hidden=!paid;
+  if(paid){
+    $('#stId').textContent='#'+t.id;$('#stRoute').textContent=t.from.short+' to '+t.to.short;
+    $('#stSeats').textContent=String(t.seats);$('#stMethod').textContent=t.paid.method;
+    $('#stTime').textContent=t.paid.at.toLocaleString([], {day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+    $('#stTotal').textContent=rm(t.fare);
+  }
+  /* driver */
+  $('#reqCard').hidden=st!=='requested';
+  if(st==='requested'){
+    $('#rqRoute').textContent=t.from.name+' to '+t.to.name;
+    $('#rqMeta').textContent=t.seats+(t.seats>1?' seats':' seat')+', '+t.km.toFixed(1)+' km, fare '+rm(t.fare);
+    $('#btnAccept').disabled=!S.online;
+    $('#rqHint').textContent=S.online?'':'Switch on Online for trips to accept.';
+  }
+  var ds='No active trip.';
+  if(st==='arriving')ds='Heading to '+t.from.short+' for pickup, about '+etaMin()+' min.';
+  else if(st==='pay')ds='At pickup. Waiting for the passenger to pay '+rm(t.fare)+'.';
+  else if(st==='paid')ds='Paid by '+t.paid.method+'. Boarding validated.';
+  else if(st==='ontrip')ds='Trip to '+t.to.short+', about '+etaMin()+' min left.';
+  else if(st==='done')ds='Trip complete. '+rm(t.fare)+' recorded.';
+  else if(st==='declined')ds='Request declined.';
+  $('#dStatus').textContent=ds;
+  var booked=(t&&['arriving','pay','paid','ontrip'].indexOf(st)>-1)?t.seats:0;
+  $$('#seatRow i').forEach(function(i,k){i.className=k<booked?'on':''});
+  $('#seatTxt').textContent=booked+' of '+MAX_SEATS+' seats booked';
+  var dev=S.src==='device';
+  $('#btnArrived').hidden=!(dev&&st==='arriving');
+  $('#btnStart').hidden=!(dev&&st==='paid');
+  $('#btnComplete').hidden=!(dev&&st==='ontrip');
+  $$('#stopEd input').forEach(function(i){i.disabled=busy});
+}
+
+/* ---------- fares tab ---------- */
+function renderMatrix(){
+  var m=$('#matrix');m.textContent='';
+  var thead=document.createElement('thead'),hr=document.createElement('tr');
+  var th0=document.createElement('th');th0.textContent='From \\ To';hr.appendChild(th0);
+  S.stops.forEach(function(s){var th=document.createElement('th');th.className='r';th.textContent=s.short;hr.appendChild(th)});
+  thead.appendChild(hr);m.appendChild(thead);
+  var tb=document.createElement('tbody');
+  S.stops.forEach(function(a){
+    var tr=document.createElement('tr');var h=document.createElement('th');h.textContent=a.short;tr.appendChild(h);
+    S.stops.forEach(function(b){
+      var td=document.createElement('td');td.className='r num';
+      if(a===b)td.textContent='-';
+      else{var km=estKm(a,b);td.textContent=rm(perSeat(km))+'  ('+km.toFixed(1)+' km)'}
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  m.appendChild(tb);
+}
+function readTariff(){
+  var b=parseFloat($('#tBase').value),k=parseFloat($('#tKm').value),n=parseFloat($('#tMin').value);
+  if(isFinite(b)&&b>=0)S.tariff.base=b;if(isFinite(k)&&k>=0)S.tariff.perKm=k;if(isFinite(n)&&n>=0)S.tariff.min=n;
+  renderMatrix();quote();
+}
+function buildStopEditor(){
+  var host=$('#stopEd');host.textContent='';
+  S.stops.forEach(function(s,i){
+    var g=document.createElement('div');g.className='stopgrid';
+    function field(label,val,id,cls,type){
+      var l=document.createElement('label');l.className='f '+(cls||'');l.setAttribute('for',id);l.textContent=label;
+      var inp=document.createElement('input');inp.id=id;inp.type=type||'text';inp.value=val;if(type==='number')inp.step='0.0001';
+      l.appendChild(inp);g.appendChild(l);return inp;
+    }
+    var n=field('Name',s.name,'sn'+i,'nm'),la=field('Latitude',s.lat,'sa'+i,'','number'),lo=field('Longitude',s.lon,'so'+i,'','number');
+    function apply(){
+      var a=parseFloat(la.value),o=parseFloat(lo.value);
+      if(isFinite(a)&&a>=-90&&a<=90)s.lat=a;if(isFinite(o)&&o>=-180&&o<=180)s.lon=o;
+      if(n.value.trim()){s.name=n.value.trim();s.short=i===0?'MIIT':n.value.trim().split(/[ ,(]/)[0]+(n.value.trim().split(/[ ,(]/)[1]&&i>0?' '+n.value.trim().split(/[ ,(]/)[1]:'')}
+      pathCache={};doneKm={};
+      Object.keys(views).forEach(function(k){drawStops(views[k])});
+      fillSelects(true);renderMatrix();quote();prefetchAll();
+    }
+    [n,la,lo].forEach(function(e){e.addEventListener('change',apply)});
+    host.appendChild(g);
+  });
+}
+function fillSelects(keep){
+  var f=$('#pFrom').value,t=$('#pTo').value;
+  [$('#pFrom'),$('#pTo')].forEach(function(el){
+    el.textContent='';
+    S.stops.forEach(function(s){var o=document.createElement('option');o.value=s.id;o.textContent=s.name;el.appendChild(o)});
+  });
+  $('#pFrom').value=keep&&f?f:S.stops[0].id;
+  $('#pTo').value=keep&&t?t:S.stops[1].id;
+}
+
+/* ---------- tabs ---------- */
+var TABS=['home','book','journey','driver','transactions','routes'];
+function showTab(name){
+  if(TABS.indexOf(name)<0)name='home';
+  TABS.forEach(function(t){$('#tab-'+t).hidden=t!==name});
+  $$('#tabs button').forEach(function(b){b.setAttribute('aria-selected',String(b.dataset.tab===name))});
+  if(name==='journey')ensureView('p','#pMap');
+  if(name==='driver')ensureView('d','#dMap');
+  if(location.hash!=='#'+name){try{history.replaceState(null,'','#'+name)}catch(e){}}
+}
+
+/* ---------- init ---------- */
+function init(){
+  var seatsSel=$('#pSeats');for(var i=1;i<=MAX_SEATS;i++){var o=document.createElement('option');o.value=i;o.textContent=i;seatsSel.appendChild(o)}
+  fillSelects(false);
+  var f=STOP_BY($('#pFrom').value);S.pax={lat:f.lat,lon:f.lon};
+  loadLedger();renderLedger();buildStopEditor();renderMatrix();quote();render();
+  var wallets=['TnG eWallet','GrabPay','Boost','ShopeePay','MAE'],chips=$('#walletChips');
+  wallets.forEach(function(w){
+    var b=document.createElement('button');b.type='button';b.textContent=w;b.setAttribute('aria-pressed',String(w===S.wallet));
+    b.addEventListener('click',function(){S.wallet=w;$$('#walletChips button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});if(S.trip&&S.trip.stage==='pay')prepPay()});
+    chips.appendChild(b);
+  });
+  $$('[data-stop]').forEach(function(b){b.addEventListener('click',function(){if(!activeTrip()){var v=b.dataset.stop;$(v==='miit'?'#pFrom':'#pTo').value=v;if(v==='miit')$('#pTo').value='ha';else $('#pFrom').value='miit';$('#pFrom').dispatchEvent(new Event('change'))}showTab('book')})});
+  $('#tabs').addEventListener('click',function(e){var b=e.target.closest('button[data-tab]');if(b)showTab(b.dataset.tab)});
+  window.addEventListener('hashchange',function(){showTab(location.hash.replace('#',''))});
+  ['#pFrom','#pTo','#pSeats'].forEach(function(s){$(s).addEventListener('change',function(){
+    if(!S.paxDevice&&!activeTrip()){var fr=STOP_BY($('#pFrom').value);S.pax={lat:fr.lat,lon:fr.lon};updateMarkers()}
+    var q=sel();if(q.from!==q.to)prefetch(q.from,q.to).then(quote);quote();
+    if($('#pMsg').className.indexOf('bad')>-1)setPMsg('Choose a pickup and drop-off stop.','');
+  })});
+  $('#pBook').addEventListener('click',requestRide);
+  $('#pCancel').addEventListener('click',cancelTrip);
+  $('#pNew').addEventListener('click',newTrip);
+  $('#btnLoc').addEventListener('click',togglePaxGPS);
+  $('#tabCard').addEventListener('click',function(){S.payTab='card';$('#tabCard').setAttribute('aria-selected','true');$('#tabWallet').setAttribute('aria-selected','false');$('#payCard').hidden=false;$('#payWallet').hidden=true});
+  $('#tabWallet').addEventListener('click',function(){S.payTab='wallet';$('#tabCard').setAttribute('aria-selected','false');$('#tabWallet').setAttribute('aria-selected','true');$('#payCard').hidden=true;$('#payWallet').hidden=false});
+  $('#btnTap').addEventListener('click',tapCard);
+  $('#btnWallet').addEventListener('click',approveWallet);
+  $$('.reload').forEach(function(b){b.addEventListener('click',function(){S.card.balance=Math.round((S.card.balance+parseFloat(b.dataset.amt))*100)/100;render()})});
+  $('#dOnline').addEventListener('change',function(){S.online=this.checked;render()});
+  $('#dSrc').addEventListener('change',function(){setSrc(this.value)});
+  $('#dSpeed').addEventListener('change',function(){S.speed=parseFloat(this.value)||8});
+  $('#btnAccept').addEventListener('click',acceptTrip);
+  $('#btnDecline').addEventListener('click',declineTrip);
+  $('#btnArrived').addEventListener('click',arrivedPickup);
+  $('#btnStart').addEventListener('click',startTrip);
+  $('#btnComplete').addEventListener('click',completeTrip);
+  $('#failNext').addEventListener('change',function(){S.failNext=this.checked});
+  $('#btnReset').addEventListener('click',function(){
+    stopMove();S.trip=null;S.routes={pickup:null,trip:null};S.taxi={lat:3.1600,lon:101.7025};S.ledger=[];S.card.balance=20;S.payBusy=false;
+    saveLedger();renderLedger();drawRoutes();
+    var fr=STOP_BY($('#pFrom').value);if(!S.paxDevice)S.pax={lat:fr.lat,lon:fr.lon};
+    updateMarkers();render();
+  });
+  ['#tBase','#tKm','#tMin'].forEach(function(s){$(s).addEventListener('input',readTariff)});
+  $$('.tc').forEach(function(s){s.addEventListener('change',function(){
+    var p=$$('.tc').filter(function(x){return x.value==='Pass'}).length;
+    $('#tcSummary').textContent=p+' of '+$$('.tc').length+' passed';
+  })});
+  showTab(location.hash.replace('#','')||'home');window.scrollTo(0,0);
+  prefetchAll();
+}
+init();
+})();
+</script></body></html>
